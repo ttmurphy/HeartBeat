@@ -126,6 +126,7 @@ def install_resource():
 
 
 def install_chores():
+    """复制发布说明，并将 Windows UI 启动程序改为项目名称。"""
     shutil.copy2(
         working_dir / "README.md",
         install_path,
@@ -134,6 +135,16 @@ def install_chores():
         working_dir / "LICENSE",
         install_path,
     )
+
+    if os_name == "win":
+        source_executable = install_path / "MFAAvalonia.exe"
+        target_executable = install_path / "MaaXTXL.exe"
+        if not source_executable.exists():
+            raise FileNotFoundError(
+                f"MFAAvalonia launcher not found: {source_executable}"
+            )
+        # 只修改 apphost 文件名；其内嵌入口仍加载原始 MFAAvalonia.dll。
+        source_executable.replace(target_executable)
 
 
 def install_agent():
