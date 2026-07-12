@@ -117,6 +117,9 @@ def install_resource():
         interface = jsonc.load(f)
 
     interface["version"] = version
+    # 发布包的 interface.json 位于程序根目录，Agent 也复制到根目录下的 agent/。
+    # 源码调试时 interface.json 位于 assets/，因此不能直接修改源码中的相对路径。
+    interface["agent"]["child_args"] = ["./agent/main.py"]
 
     with open(install_path / "interface.json", "w", encoding="utf-8") as f:
         jsonc.dump(interface, f, ensure_ascii=False, indent=4)

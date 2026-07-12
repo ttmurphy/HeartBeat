@@ -28,7 +28,7 @@ agent/common/                       广告等公共 Agent 能力
 3. 运行“登录”“自动刷体力”或“看广告”任务。
 4. “登录”任务需要填写不含空格的完整区服名称。
 
-客户端会通过 `python ../agent/main.py` 自动启动 Agent。手动调试时，socket ID 由 MaaFramework 宿主提供：
+源码调试时，客户端会从 `assets/` 通过 `python ../agent/main.py` 自动启动 Agent；打包脚本会将发布包配置改为根目录下的 `python ./agent/main.py`。手动调试时，socket ID 由 MaaFramework 宿主提供：
 
 ```powershell
 python agent/main.py <socket_id>
