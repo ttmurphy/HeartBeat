@@ -1,43 +1,53 @@
-<!-- markdownlint-disable MD033 MD041 -->
-<p align="center">
-  <img alt="LOGO" src="https://cdn.jsdelivr.net/gh/MaaAssistantArknights/design@main/v1/icons/maa-logo_512x512.png" width="256" height="256" />
-</p>
+# MaaXTXL
 
-<div align="center">
+基于 [MaaFramework](https://github.com/MaaXYZ/MaaFramework) 的 720×1280 游戏自动化项目，提供登录、自动刷体力和广告奖励流程。项目使用 Pipeline v2 组织界面状态，复杂事件由 Python Agent 处理。
 
-# MaaPracticeBoilerplate
+## 功能
 
-</div>
+- **登录**：校验当前区服，必要时滚动选择配置区服，登录后自动关闭弹窗并进入刷体力流程。
+- **自动刷体力**：自动设置可用最高倍率，持续监听体力和随机广告，处理贴纸、约会、抉择及寻找宝藏事件，体力归零后停止。
+- **看广告**：读取免费体力剩余次数，循环获取体力、等待广告结束并领取奖励。
+- **抉择题库**：未知题目会自动写入 `agent/choice/questions.json`，填写 `correct_answer` 后即可继续自动选择。
 
-本仓库为 [MaaFramework](https://github.com/MaaXYZ/MaaFramework) 所提供的项目模板，开发者可基于此模板直接创建自己的 MaaXXX 项目。
+## 项目结构
 
-> **MaaFramework** 是基于图像识别技术、运用 [MAA](https://github.com/MaaAssistantArknights/MaaAssistantArknights) 开发经验去芜存菁、完全重写的新一代自动化黑盒测试框架。
-> 低代码的同时仍拥有高扩展性，旨在打造一款丰富、领先、且实用的开源库，助力开发者轻松编写出更好的黑盒测试程序，并推广普及。
+```text
+assets/interface.json              UI 任务与区服配置
+assets/resource/pipeline/          Pipeline v2 工作流
+assets/resource/image/             模板与绿幕素材
+agent/choice/                       抉择题库与识别动作
+agent/stamina/                      体力倍率逻辑
+agent/treasure/                     宝藏事件算法
+agent/common/                       广告等公共 Agent 能力
+```
 
-## 即刻开始
+## 使用方式
 
-**请不要直接克隆本仓库！你应该通过模板创建自己的项目！**  
+1. 使用 MaaFramework 兼容客户端加载本项目的 `assets` 目录。
+2. 选择设备和资源版本，并确保画面按短边 720 像素缩放。
+3. 运行“登录”“自动刷体力”或“看广告”任务。
+4. “登录”任务需要填写不含空格的完整区服名称。
 
-请阅读 [如何开发](./docs/zh_cn/develop/how_to_develop.md)。
+客户端会通过 `python ../agent/main.py` 自动启动 Agent。手动调试时，socket ID 由 MaaFramework 宿主提供：
 
-向本模板仓库提交改动前，请阅读 [PR 规范](./docs/zh_cn/develop/pull_request_guidelines.md)。
+```powershell
+python agent/main.py <socket_id>
+```
 
-## 生态共建
+## 开发与验证
 
-MAA 正计划建设为一类项目，而非舟的单一软件。
+建议使用 Node.js 22 和当前 Python 3 环境。提交 Pipeline、Interface 或 Agent 修改前运行：
 
-若您的项目依赖于 MaaFramework，我们欢迎您将它命名为 MaaXXX, MXA, MAX 等等。当然，这是许可而不是限制，您也可以自由选择其他与 MAA 无关的名字，完全取决于您自己的想法！
+```powershell
+npm ci
+python -m compileall -q agent
+npx @nekosu/maa-tools check
+python tools/validate_schema.py --schema-dir deps/tools --resource-dirs assets/resource --exclude-dirs assets/resource/announcement --interface-files assets/interface.json
+git diff --check
+```
 
-同时，我们也非常欢迎您提出 PR，在 [社区项目列表](https://github.com/MaaXYZ/MaaFramework#%E7%A4%BE%E5%8C%BA%E9%A1%B9%E7%9B%AE) 中添加上您的项目！
-
-## 常见问题
-
-请阅读 [常见问题](./docs/zh_cn/develop/faq.md)。
+所有 ROI、点击和滑动坐标均以 720×1280 为基准。新增 Python 代码应包含简洁注释或 docstring；Pipeline JSON 保持严格 JSON，复杂流程说明放在同目录 Markdown 文件中。
 
 ## 鸣谢
 
-本项目由 **[MaaFramework](https://github.com/MaaXYZ/MaaFramework)** 强力驱动！
-
-感谢以下开发者对本项目作出的贡献（下面链接改成你自己的项目地址）:
-
-[![Contributors](https://contrib.rocks/image?repo=MaaXYZ/MaaFramework&max=1000)](https://github.com/MaaXYZ/MaaFramework/graphs/contributors)
+本项目由 [MaaFramework](https://github.com/MaaXYZ/MaaFramework) 驱动。
