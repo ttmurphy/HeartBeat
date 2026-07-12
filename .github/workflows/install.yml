@@ -1,5 +1,9 @@
 name: install
 
+# Release 任务需要更新同名版本并上传重新构建的安装包。
+permissions:
+  contents: write
+
 env:
   # 版本控制：
   # - 设置 VERSION 为空字符串时，下载 latest 版本
