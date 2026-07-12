@@ -51,59 +51,64 @@
             ]
         }
     ],
-    // 可选的 agent 示例
-    // "agent": {
-    //     "child_exec": "python",
-    //     "child_args": [
-    //         "./agent/main.py"
-    //     ]
-    // },
+    "agent": {
+        "child_exec": "python",
+        "child_args": [
+            "../agent/main.py"
+        ]
+    },
     "task": [
         {
-            "name": "普通任务",
-            "entry": "MyTask1"
-        },
-        {
-            "name": "选项任务",
-            "entry": "MyTask2",
+            "name": "登录",
+            "entry": "LoginStart",
             "option": [
-                "任务选项1"
+                "默认登录区服"
             ]
         },
         {
-            "name": "参数任务",
-            "entry": "MyTask3",
-            "option": [
-                "任务选项1"
-            ],
-            "pipeline_override": {}
+            "name": "自动刷体力",
+            "entry": "AutoStaminaStart"
         },
         {
-            "name": "带Custom的任务",
-            "entry": "MyTask4"
+            "name": "看广告",
+            "entry": "WatchAdStart"
         }
     ],
     "option": {
-        "任务选项1": {
-            "type": "select",
-            "cases": [
+        "默认登录区服": {
+            "type": "input",
+            "description": "填写需要登录的目标区服；当前区服不一致时将自动切换。",
+            "inputs": [
                 {
-                    "name": "文本1",
-                    "pipeline_override": {
-                        "OcrTask": {
-                            "text": "文本1"
+                    "name": "区服名称",
+                    "label": "区服名称",
+                    "description": "请输入完整区服名称，例如：星河入梦4服。",
+                    "default": "",
+                    "pipeline_type": "string",
+                    "verify": "^\\S+$",
+                    "pattern_msg": "区服名称不能为空或包含空格"
+                }
+            ],
+            "pipeline_override": {
+                "LoginCurrentServerMatches": {
+                    "recognition": {
+                        "param": {
+                            "expected": [
+                                "{区服名称}"
+                            ]
                         }
                     }
                 },
-                {
-                    "name": "文本2",
-                    "pipeline_override": {
-                        "OcrTask": {
-                            "text": "文本2"
+                "LoginSelectConfiguredServer": {
+                    "recognition": {
+                        "param": {
+                            "expected": [
+                                "{区服名称}"
+                            ]
                         }
                     }
                 }
-            ]
+            }
         }
     }
 }

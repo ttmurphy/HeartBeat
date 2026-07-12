@@ -1,0 +1,207 @@
+{
+    "TreasureEventLogo": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    172,
+                    0,
+                    398,
+                    185
+                ],
+                "template": "auto_stamina/treasure/event_logo.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "treasure_event_handler"
+            }
+        },
+        "next": "TreasureEventCompletionRouter",
+        "on_error": "TreasureEventStopTask",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 3000
+    },
+    "TreasureEventCompletionRouter": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "AutoStaminaVisible",
+            "[JumpBack]AutoStaminaCloseAd",
+            "EventEnd"
+        ],
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "TreasureRegularHighClaimed": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    96,
+                    119,
+                    173,
+                    171
+                ],
+                "template": "auto_stamina/treasure/regular_high_claimed.png",
+                "threshold": 0.9,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "TreasureRegularHighUnclaimed": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    98,
+                    119,
+                    172,
+                    170
+                ],
+                "template": "auto_stamina/treasure/regular_high_unclaimed.png",
+                "threshold": 0.9,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "TreasureRegularMediumClaimed": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    118,
+                    212,
+                    166,
+                    164
+                ],
+                "template": "auto_stamina/treasure/regular_medium_claimed.png",
+                "threshold": 0.9,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "TreasureRegularMediumUnclaimed": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    118,
+                    212,
+                    166,
+                    164
+                ],
+                "template": "auto_stamina/treasure/regular_medium_unclaimed.png",
+                "threshold": 0.9,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "TreasureRegularLowClaimed": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    139,
+                    298,
+                    159,
+                    159
+                ],
+                "template": "auto_stamina/treasure/regular_low_claimed.png",
+                "threshold": 0.9,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "TreasureRegularLowUnclaimed": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    140,
+                    299,
+                    158,
+                    158
+                ],
+                "template": "auto_stamina/treasure/regular_low_unclaimed.png",
+                "threshold": 0.9,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "TreasureUnopened": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    40,
+                    654,
+                    634,
+                    557
+                ],
+                "template": "auto_stamina/treasure/unopened.png",
+                "threshold": 0.75,
+                "order_by": "Vertical"
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "TreasureRewardPopup": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    200,
+                    1120,
+                    320,
+                    130
+                ],
+                "expected": [
+                    "点击空白区域继续"
+                ]
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "TreasureEventStopTask": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "StopTask"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    }
+}

@@ -1,0 +1,213 @@
+{
+    "AutoStaminaStart": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "set_max_stamina_multiple"
+            }
+        },
+        "next": "AutoStaminaBegin",
+        "rate_limit": 0,
+        "timeout": 20000,
+        "on_error": "AutoStaminaMultipleFallback",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "AutoStaminaMultipleOCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    402,
+                    1109,
+                    49,
+                    50
+                ],
+                "only_rec": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "AutoStaminaMultipleFallback": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "AutoStaminaBegin",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "AutoStaminaBegin": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    559,
+                    1096
+                ]
+            }
+        },
+        "next": "AutoStaminaEventMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "AutoStaminaEventMonitor": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "AutoStaminaDepleted",
+            "[JumpBack]AutoStaminaCloseAd",
+            "[JumpBack]EventSettlementPrompt",
+            "[JumpBack]StickerEventLogo",
+            "[JumpBack]TreasureEventLogo",
+            "[JumpBack]DateEventLogo",
+            "[JumpBack]ChoiceEventLogo"
+        ],
+        "rate_limit": 1000,
+        "timeout": -1,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "AutoStaminaCloseAd": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    484,
+                    29,
+                    236,
+                    325
+                ],
+                "template": "close.png",
+                "threshold": 0.78
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    142,
+                    1168,
+                    422,
+                    112
+                ]
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                484,
+                29,
+                236,
+                325
+            ]
+        }
+    },
+    "AutoStaminaDepleted": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    320,
+                    1232,
+                    75,
+                    28
+                ],
+                "expected": [
+                    "^[0O〇]\\s*[/／]\\s*\\d+$"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "StopTask"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "AutoStaminaVisible": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    320,
+                    1232,
+                    75,
+                    28
+                ],
+                "expected": [
+                    "\\d+\\s*[/／]\\s*\\d+"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "EventSettlementPrompt": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    218,
+                    1140,
+                    284,
+                    100
+                ],
+                "expected": [
+                    "点击空白区域继续"
+                ]
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "EventEnd",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "EventEnd": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    435,
+                    917,
+                    232,
+                    158
+                ]
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 500
+    }
+}

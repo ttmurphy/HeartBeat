@@ -1,0 +1,120 @@
+{
+    "StickerEventLogo": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    107,
+                    137,
+                    482,
+                    227
+                ],
+                "template": "auto_stamina/sticker/logo.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "[JumpBack]AutoStaminaCloseAd",
+            "StickerEventSingleCollect",
+            "StickerEventConfirm"
+        ],
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "StickerEventSingleCollect": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    195,
+                    998,
+                    329,
+                    161
+                ],
+                "template": "auto_stamina/sticker/single_collect.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "next": "StickerEventClickMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 3000
+    },
+    "StickerEventConfirm": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    342,
+                    998,
+                    327,
+                    160
+                ],
+                "template": "auto_stamina/sticker/confirm.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "next": "StickerEventClickMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 3000
+    },
+    "StickerEventClickMonitor": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "AutoStaminaVisible",
+            "[JumpBack]AutoStaminaCloseAd",
+            "[JumpBack]StickerEventClaim",
+            "[JumpBack]EventEnd"
+        ],
+        "rate_limit": 200,
+        "timeout": -1,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "StickerEventClaim": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    164,
+                    927,
+                    391,
+                    167
+                ],
+                "template": "auto_stamina/sticker/claim.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 500
+    }
+}

@@ -1,0 +1,230 @@
+{
+    "WatchAdStart": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "WatchAdEntry",
+        "rate_limit": 0,
+        "timeout": 10000,
+        "on_error": "WatchAdStopTask",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "WatchAdEntry": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    364,
+                    1187,
+                    126,
+                    93
+                ],
+                "template": "watch_ad/entry.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "next": "WatchAdFreeStaminaPanel",
+        "rate_limit": 0,
+        "timeout": 10000,
+        "on_error": "WatchAdStopTask",
+        "pre_delay": 0,
+        "post_delay": 500
+    },
+    "WatchAdFreeStaminaPanel": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    165,
+                    390,
+                    388,
+                    162
+                ],
+                "template": "watch_ad/free_stamina.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "WatchAdRemainingEmpty",
+            "WatchAdRemainingAvailable"
+        ],
+        "rate_limit": 0,
+        "timeout": 5000,
+        "on_error": "WatchAdStopTask",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "WatchAdRemainingEmpty": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    272,
+                    772,
+                    175,
+                    48
+                ],
+                "expected": [
+                    "今日剩余\\s*[:：]\\s*0\\s*[/／]\\s*\\d+\\s*次"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "StopTask"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "WatchAdRemainingAvailable": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    272,
+                    772,
+                    175,
+                    48
+                ],
+                "expected": [
+                    "今日剩余\\s*[:：]\\s*[1-9]\\d*\\s*[/／]\\s*\\d+\\s*次"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "WatchAdGetStamina",
+        "rate_limit": 0,
+        "timeout": 5000,
+        "on_error": "WatchAdStopTask",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "WatchAdGetStamina": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    197,
+                    840,
+                    332,
+                    161
+                ],
+                "template": "watch_ad/get_stamina.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "next": "WatchAdRewardMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "WatchAdRewardMonitor": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "WatchAdClaimReward",
+        "rate_limit": 1000,
+        "timeout": -1,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "WatchAdClaimReward": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    196,
+                    708,
+                    328,
+                    164
+                ],
+                "template": "watch_ad/claim_reward.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "next": "WatchAdRoundEnd",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 1000
+    },
+    "WatchAdRoundEnd": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    435,
+                    917,
+                    232,
+                    158
+                ]
+            }
+        },
+        "next": "WatchAdRoundRouter",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 500
+    },
+    "WatchAdRoundRouter": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "WatchAdFreeStaminaPanel",
+            "WatchAdEntry"
+        ],
+        "rate_limit": 1000,
+        "timeout": 10000,
+        "on_error": "WatchAdStopTask",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "WatchAdStopTask": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "StopTask"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    }
+}

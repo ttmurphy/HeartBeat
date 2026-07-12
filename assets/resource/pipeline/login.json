@@ -1,0 +1,262 @@
+{
+    "LoginStart": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "LoginCurrentServerMatches",
+            "LoginOpenServerList"
+        ],
+        "rate_limit": 200,
+        "timeout": 10000,
+        "on_error": "LoginStopTask",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "LoginCurrentServerMatches": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    268,
+                    835,
+                    206,
+                    34
+                ],
+                "expected": [
+                    "未配置区服"
+                ]
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "LoginButton",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "LoginOpenServerList": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    218,
+                    785,
+                    306,
+                    134
+                ],
+                "template": "login/checkDefaultMasked.png",
+                "threshold": 0.75,
+                "green_mask": true
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "next": "LoginServerList",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ]
+        }
+    },
+    "LoginServerList": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "LoginSelectConfiguredServer",
+            "[JumpBack]LoginScrollServerList"
+        ],
+        "rate_limit": 200,
+        "timeout": 15000,
+        "on_error": "LoginStopTask",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "LoginSelectConfiguredServer": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    40,
+                    129,
+                    638,
+                    983
+                ],
+                "expected": [
+                    "未配置区服"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "next": "LoginButton",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ]
+        }
+    },
+    "LoginScrollServerList": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    360,
+                    950
+                ],
+                "end": [
+                    360,
+                    300
+                ],
+                "duration": 300
+            }
+        },
+        "max_hit": 10,
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                40,
+                129,
+                638,
+                983
+            ]
+        }
+    },
+    "LoginButton": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    378,
+                    930
+                ]
+            }
+        },
+        "next": "CloseAdMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 3000
+    },
+    "CloseAdMonitor": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "LoginStaminaReady",
+            "[JumpBack]CloseAdButton"
+        ],
+        "rate_limit": 1000,
+        "timeout": -1,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "LoginStaminaReady": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    229,
+                    1186,
+                    260,
+                    94
+                ],
+                "expected": [
+                    "\\d+\\s*/\\s*\\d+"
+                ]
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "AutoStaminaStart",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CloseAdButton": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    484,
+                    29,
+                    236,
+                    325
+                ],
+                "template": "close.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                484,
+                29,
+                236,
+                325
+            ]
+        }
+    },
+    "LoginStopTask": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "StopTask"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    }
+}

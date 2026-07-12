@@ -1,0 +1,168 @@
+{
+    "ChoiceEventLogo": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    124,
+                    299,
+                    485,
+                    212
+                ],
+                "template": "auto_stamina/choice/event_logo.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "ChoiceEventLayout",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "ChoiceEventLayout": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "ChoiceQuestionArea",
+                    "ChoiceOption1Area",
+                    "ChoiceOption2Area"
+                ],
+                "box_index": 0
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "choice_event_handler"
+            }
+        },
+        "next": "EventEnd",
+        "on_error": "ChoiceEventStopTask",
+        "rate_limit": 200,
+        "timeout": 5000,
+        "pre_delay": 0,
+        "post_delay": 1000
+    },
+    "ChoiceQuestionArea": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    70,
+                    420,
+                    593,
+                    211
+                ],
+                "template": "auto_stamina/choice/question_masked.png",
+                "threshold": 0.7,
+                "method": 3,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "ChoiceOption1Area": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    93,
+                    527,
+                    537,
+                    196
+                ],
+                "template": "auto_stamina/choice/option1_masked.png",
+                "threshold": 0.7,
+                "method": 3,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "ChoiceOption2Area": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    91,
+                    633,
+                    538,
+                    197
+                ],
+                "template": "auto_stamina/choice/option2_masked.png",
+                "threshold": 0.7,
+                "method": 3,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "ChoiceQuestionOCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    120,
+                    470,
+                    493,
+                    111
+                ]
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "ChoiceOption1OCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    143,
+                    577,
+                    437,
+                    96
+                ]
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "ChoiceOption2OCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    141,
+                    683,
+                    438,
+                    97
+                ]
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "ChoiceEventStopTask": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "StopTask"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    }
+}
