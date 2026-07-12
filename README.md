@@ -2,7 +2,7 @@
 
 基于 [MaaFramework](https://github.com/MaaXYZ/MaaFramework) 的 720×1280 游戏自动化项目，提供登录、自动刷体力和广告奖励流程。项目使用 Pipeline v2 组织界面状态，复杂事件由 Python Agent 处理。
 
-Windows 发布包通过 `MaaXTXL.exe` 启动，UI 会从当前仓库的 [Releases](https://github.com/lad-coder/MaaXTXL/releases) 检查资源更新。
+Windows 发布包通过 `MaaXTXL.exe` 启动，内置 Python 3.12、MaaFw 和 NumPy，无需用户额外安装 Python。UI 会从当前仓库的 [Releases](https://github.com/lad-coder/MaaXTXL/releases) 检查资源更新。
 
 ## 功能
 

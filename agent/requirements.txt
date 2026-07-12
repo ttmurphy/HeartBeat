@@ -1,0 +1,3 @@
+# Agent 运行环境依赖；版本与发布时下载的 MaaFramework 保持一致。
+MaaFw==5.11.2
+numpy==2.4.4
