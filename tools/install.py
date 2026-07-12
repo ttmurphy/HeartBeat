@@ -150,11 +150,28 @@ def install_chores():
     if os_name == "win":
         source_executable = install_path / "MFAAvalonia.exe"
         target_executable = install_path / "MaaXTXL.exe"
+        source_assembly = install_path / "MFAAvalonia.dll"
+        target_assembly = install_path / "MaaXTXL.UI.dll"
+        launcher_assembly = (
+            working_dir
+            / "launcher"
+            / "bin"
+            / "Release"
+            / "net10.0"
+            / "MaaXTXL.Launcher.dll"
+        )
         if not source_executable.exists():
             raise FileNotFoundError(
                 f"MFAAvalonia launcher not found: {source_executable}"
             )
-        # 只修改 apphost 文件名；其内嵌入口仍加载原始 MFAAvalonia.dll。
+        if not source_assembly.exists() or not launcher_assembly.exists():
+            raise FileNotFoundError(
+                "MFAAvalonia UI or MaaXTXL launcher assembly is missing."
+            )
+
+        # Apphost 仍加载 MFAAvalonia.dll；包装层先连接 MuMu ADB，再加载真实 UI。
+        source_assembly.replace(target_assembly)
+        shutil.copy2(launcher_assembly, source_assembly)
         source_executable.replace(target_executable)
 
 
