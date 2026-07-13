@@ -4,7 +4,7 @@
 
 Windows 发布包通过 `MaaXTXL.exe` 启动，内置 Python 3.12、MaaFw 和 NumPy，无需用户额外安装 Python。UI 会从当前仓库的 [Releases](https://github.com/lad-coder/MaaXTXL/releases) 检查资源更新。
 
-启动程序会自动读取正在运行的 MuMu 模拟器配置，并对监听中的实例执行 `adb connect`。因此 ADB Server 重启后无需手动连接；若设备列表仍为空，可查看程序目录下的 `adb-launcher.log`。
+启动程序会通过 `MuMuManager.exe` 读取正在运行的 MuMu 实例与 ADB 端口映射，并对监听中的实例执行 `adb connect`。对于被 MaaToolkit 误判为 Androws 的 MuMuPlayer v5+ 已保存设备，启动器会自动修正为 MuMu 原生 IPC 截图配置；若设备列表仍为空，可查看程序目录下的 `adb-launcher.log`。
 
 ## 功能
 
