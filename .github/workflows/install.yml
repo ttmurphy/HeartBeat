@@ -10,7 +10,9 @@ env:
   # - 设置 VERSION 为具体版本号时（如 v1.2.3），下载指定版本
   # Python Agent 的 MaaFw Wheel 固定为 5.11.2，原生运行库需使用相同版本。
   MAAFW_VERSION: "v5.11.2"
-  MFAA_VERSION: ""
+  # 默认使用已切换到自建更新 API 的 fork；仓库变量可在联调时临时覆盖。
+  MFAA_REPOSITORY: ${{ vars.MFAA_REPOSITORY || 'lad-coder/MFAAvalonia' }}
+  MFAA_VERSION: ${{ vars.MFAA_VERSION || 'v2.12.1-xtxl.3' }}
 
 on:
   push:
@@ -75,13 +77,24 @@ jobs:
             echo "This is a pre-release version"
           fi
 
+          # 自建更新服务使用独立通道；rc 和 dev 版本归入 beta。
+          if [[ $tag =~ .*alpha.* ]]; then
+            channel=alpha
+          elif [[ $tag =~ .*beta.* || $tag =~ .*rc.* || $tag =~ .*dev.* || $tag =~ .*-ci.* ]]; then
+            channel=beta
+          else
+            channel=stable
+          fi
+
           echo tag=$tag | tee -a $GITHUB_OUTPUT
           echo is_release=$is_release | tee -a $GITHUB_OUTPUT
           echo is_prerelease=$is_prerelease | tee -a $GITHUB_OUTPUT
+          echo channel=$channel | tee -a $GITHUB_OUTPUT
     outputs:
       tag: ${{ steps.set_tag.outputs.tag }}
       is_release: ${{ steps.set_tag.outputs.is_release }}
       is_prerelease: ${{ steps.set_tag.outputs.is_prerelease }}
+      channel: ${{ steps.set_tag.outputs.channel }}
 
   install:
     needs: meta
@@ -101,7 +114,7 @@ jobs:
         if: matrix.os == 'win'
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: "10.0.x"
 
       - name: Download MaaFramework
         uses: robinraju/release-downloader@v1
@@ -118,7 +131,7 @@ jobs:
         id: download_mfa
         uses: robinraju/release-downloader@v1
         with:
-          repository: SweetSmellFox/MFAAvalonia
+          repository: ${{ env.MFAA_REPOSITORY }}
           fileName: "MFAAvalonia-*-${{ (matrix.os == 'win' && 'win') || (matrix.os == 'macos' && 'osx') || (matrix.os == 'linux' && 'linux') }}-${{ (matrix.arch == 'x86_64' && 'x64') || (matrix.arch == 'aarch64' && 'arm64') }}*"
           latest: ${{ env.MFAA_VERSION == '' }}
           tag: ${{ env.MFAA_VERSION }}
@@ -138,7 +151,7 @@ jobs:
         shell: bash
         run: |
           rm -rf MFA/runtimes
-      
+
       - name: Install
         shell: bash
         run: |
@@ -209,7 +222,7 @@ jobs:
           for f in *; do
             (cd $f && zip -r ../$f-${{ needs.meta.outputs.tag }}.zip .)
           done
-          
+
       - uses: softprops/action-gh-release@v2
         with:
           files: assets/*
@@ -218,15 +231,87 @@ jobs:
           draft: false
           prerelease: ${{ needs.meta.outputs.is_prerelease == 'true' }}
 
-        # Mirror酱为第三方分发服务，新项目默认关闭
-        # 若有需要请联系 Mirror酱 开通，直接自行开启是无法使用的
-        # https://mirrorchyan.com/
-      - name: Trigger MirrorChyanUploading
-        if: false
-        # if: ${{ github.repository_owner == 'MaaXYZ' }}
+  validate_update_config:
+    name: Validate update publishing config
+    if: ${{ needs.meta.outputs.is_release == 'true' }}
+    needs: [meta, release]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required secrets
+        env:
+          XTXL_UPDATE_BASE_URL: ${{ secrets.XTXL_UPDATE_BASE_URL }}
+          XTXL_UPLOAD_TOKEN: ${{ secrets.XTXL_UPLOAD_TOKEN }}
         shell: bash
         run: |
-          gh workflow run --repo $GITHUB_REPOSITORY mirrorchyan_release.yml -f tag=${{ needs.meta.outputs.tag }}
-          gh workflow run --repo $GITHUB_REPOSITORY mirrorchyan_release_note.yml -f tag=${{ needs.meta.outputs.tag }}
+          if [[ -z "$XTXL_UPDATE_BASE_URL" ]]; then
+            echo "Missing GitHub secret: XTXL_UPDATE_BASE_URL" >&2
+            exit 1
+          fi
+          if [[ -z "$XTXL_UPLOAD_TOKEN" ]]; then
+            echo "Missing GitHub secret: XTXL_UPLOAD_TOKEN" >&2
+            exit 1
+          fi
+
+  publish_update:
+    name: Publish update (${{ matrix.os }}-${{ matrix.arch }})
+    if: ${{ needs.meta.outputs.is_release == 'true' }}
+    needs: [meta, release, validate_update_config]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [win, macos, linux]
+        arch: [aarch64, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download release archive
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.meta.outputs.tag }}
+          ASSET_NAME: MaaXTXL-${{ matrix.os }}-${{ matrix.arch }}-${{ needs.meta.outputs.tag }}.zip
+        shell: bash
+        run: |
+          mkdir -p dist
+          gh release download "$VERSION" --pattern "$ASSET_NAME" --dir dist
+
+      - name: Upload release archive
+        env:
+          XTXL_UPDATE_BASE_URL: ${{ secrets.XTXL_UPDATE_BASE_URL }}
+          XTXL_UPLOAD_TOKEN: ${{ secrets.XTXL_UPLOAD_TOKEN }}
+        shell: bash
+        run: >-
+          python tools/publish_update.py
+          --rid MaaXTXL
+          --version "${{ needs.meta.outputs.tag }}"
+          --channel "${{ needs.meta.outputs.channel }}"
+          --os "${{ matrix.os }}"
+          --arch "${{ matrix.arch }}"
+          --file "dist/MaaXTXL-${{ matrix.os }}-${{ matrix.arch }}-${{ needs.meta.outputs.tag }}.zip"
+
+  publish_update_release_note:
+    name: Publish update release note
+    if: ${{ needs.meta.outputs.is_release == 'true' }}
+    needs: [meta, publish_update]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download release note
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.meta.outputs.tag }}
+        shell: bash
+        run: gh release view "$VERSION" --json body --jq .body > CHANGES.md
+
+      - name: Publish release note
+        env:
+          XTXL_UPDATE_BASE_URL: ${{ secrets.XTXL_UPDATE_BASE_URL }}
+          XTXL_UPLOAD_TOKEN: ${{ secrets.XTXL_UPLOAD_TOKEN }}
+        shell: bash
+        run: >-
+          python tools/publish_update.py
+          --rid MaaXTXL
+          --version "${{ needs.meta.outputs.tag }}"
+          --channel "${{ needs.meta.outputs.channel }}"
+          --release-note CHANGES.md
