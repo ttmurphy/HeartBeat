@@ -19,6 +19,9 @@
         {
             "name": "安卓端",
             "type": "Adb",
+            "adb": {
+                "screencap": 16
+            },
             "display_short_side": 720 // 默认缩放分辨率的短边长度
         },
         {

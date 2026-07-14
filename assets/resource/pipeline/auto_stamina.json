@@ -72,6 +72,7 @@
         },
         "next": [
             "[JumpBack]AutoStaminaCloseAd",
+            "[JumpBack]AutoStaminaActive",
             "[JumpBack]StickerEventLogo",
             "[JumpBack]TreasureEventLogo",
             "[JumpBack]ChoiceEventLogo",
@@ -79,7 +80,7 @@
             "[JumpBack]EventSettlementPrompt",
             "AutoStaminaDepleted"
         ],
-        "rate_limit": 250,
+        "rate_limit": 0,
         "timeout": -1,
         "pre_delay": 0,
         "post_delay": 0
@@ -121,6 +122,29 @@
                 325
             ]
         }
+    },
+    "AutoStaminaActive": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    320,
+                    1232,
+                    75,
+                    28
+                ],
+                "expected": [
+                    "^[1-9]\\d*\\s*[/／]\\s*\\d+$"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
     },
     "AutoStaminaDepleted": {
         "recognition": {
