@@ -12,7 +12,7 @@ env:
   MAAFW_VERSION: "v5.11.2"
   # 默认使用已切换到自建更新 API 的 fork；仓库变量可在联调时临时覆盖。
   MFAA_REPOSITORY: ${{ vars.MFAA_REPOSITORY || 'lad-coder/MFAAvalonia' }}
-  MFAA_VERSION: ${{ vars.MFAA_VERSION || 'v2.12.1-xtxl.3' }}
+  MFAA_VERSION: ${{ vars.MFAA_VERSION || 'v2.12.1-xtxl.4' }}
 
 on:
   push:
