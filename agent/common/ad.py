@@ -21,8 +21,8 @@ def _log(message: str) -> None:
     print(f"[GlobalAd] {message}", flush=True)
 
 
-def _capture(context: Context) -> np.ndarray:
-    """同步获取一张 720×1280 基准截图。"""
+def capture_screen(context: Context) -> np.ndarray:
+    """同步获取一张 720×1280 基准截图，供无需广告探测的高频流程复用。"""
 
     job = context.tasker.controller.post_screencap().wait()
     if not job.succeeded:
@@ -54,12 +54,12 @@ def _close_ad(context: Context, image: np.ndarray) -> bool:
 def screenshot_without_ad(context: Context) -> np.ndarray:
     """截图前置处理广告；关闭后重新截图，最多连续处理三个弹窗。"""
 
-    latest = _capture(context)
+    latest = capture_screen(context)
     for _ in range(AD_CLOSE_RETRY_COUNT):
         if context.tasker.stopping or not context.tasker.running:
             return latest
         if not _close_ad(context, latest):
             return latest
         time.sleep(AD_CLOSE_WAIT_SECONDS)
-        latest = _capture(context)
+        latest = capture_screen(context)
     return latest

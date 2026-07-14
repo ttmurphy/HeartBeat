@@ -20,10 +20,10 @@
             }
         },
         "next": "TreasureEventCompletionRouter",
-        "on_error": "TreasureEventStopTask",
+        "on_error": "TreasureEventRecovery",
         "rate_limit": 0,
         "pre_delay": 0,
-        "post_delay": 3000
+        "post_delay": 0
     },
     "TreasureEventCompletionRouter": {
         "recognition": {
@@ -33,9 +33,11 @@
             "type": "DoNothing"
         },
         "next": [
+            "[JumpBack]TreasureThiefPopupCollect",
+            "[JumpBack]TreasureRewardPopup",
             "AutoStaminaVisible",
             "[JumpBack]AutoStaminaCloseAd",
-            "EventEnd"
+            "TreasureEventRecoveryReturn"
         ],
         "rate_limit": 0,
         "pre_delay": 0,
@@ -189,16 +191,92 @@
                 ]
             }
         },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                200,
+                1120,
+                320,
+                130
+            ]
+        }
+    },
+    "TreasureThiefPopupCollect": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    303,
+                    697,
+                    108,
+                    75
+                ],
+                "expected": [
+                    "收下"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                80,
+                390,
+                560,
+                410
+            ]
+        }
+    },
+    "TreasureEventCompleted": {
+        "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "TreasureThiefPopupCollect",
+                    "TreasureRewardPopup",
+                    "AutoStaminaVisible"
+                ]
+            }
+        },
         "rate_limit": 0,
         "pre_delay": 0,
         "post_delay": 0
     },
-    "TreasureEventStopTask": {
+    "TreasureEventRecovery": {
         "recognition": {
             "type": "DirectHit"
         },
         "action": {
-            "type": "StopTask"
+            "type": "DoNothing"
+        },
+        "next": "TreasureEventCompletionRouter",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "TreasureEventRecoveryReturn": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
         },
         "rate_limit": 0,
         "pre_delay": 0,

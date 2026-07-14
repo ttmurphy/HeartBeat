@@ -11,7 +11,7 @@ from maa.agent.agent_server import AgentServer
 from maa.context import Context
 from maa.custom_action import CustomAction
 
-from agent.common.ad import screenshot_without_ad
+from agent.common.ad import capture_screen
 from agent.treasure.utils import (
     OTHER_REWARD_SEQUENCE,
     GridCell,
@@ -34,13 +34,12 @@ UNCLAIMED_NODES = {
     "low": "TreasureRegularLowUnclaimed",
 }
 TREASURE_REGION = (40, 654, 634, 557)
-STABLE_INTERVAL_SECONDS = 0.2
-STABLE_REQUIRED_FRAMES = 3
+STABLE_INTERVAL_SECONDS = 0.1
+STABLE_REQUIRED_FRAMES = 2
 STABLE_DIFFERENCE_THRESHOLD = 2.0
-STABLE_TIMEOUT_SECONDS = 3.0
-REWARD_MINIMUM_SCORE = 0.75
-REWARD_SCORE_MARGIN = 0.05
+STABLE_TIMEOUT_SECONDS = 2.0
 MAX_RANDOM_ATTEMPTS_PER_CELL = 2
+SearchResult = tuple[bool, np.ndarray, set[str], set[str]]
 
 
 class TreasureEventCompleted(Exception):
@@ -60,9 +59,9 @@ def _is_stopping(context: Context) -> bool:
 
 
 def _screenshot(context: Context) -> np.ndarray:
-    """获取已自动关闭随机广告的 720×1280 基准截图。"""
+    """直接获取 720×1280 基准截图，避免事件内部每帧重复探测广告。"""
 
-    return screenshot_without_ad(context)
+    return capture_screen(context)
 
 
 def _recognition_detail(context: Context, node_name: str, image: np.ndarray):
@@ -79,23 +78,9 @@ def _recognition_hit(context: Context, node_name: str, image: np.ndarray) -> boo
 
 
 def _completion_reason(context: Context, image: np.ndarray) -> str | None:
-    """识别宝藏结算提示或已恢复的体力条，并返回对应完成原因。"""
+    """一次 IPC 识别普通结算、宝石大盗弹窗或已恢复的体力条。"""
 
-    if _recognition_hit(context, "TreasureRewardPopup", image):
-        return "reward popup"
-    if _recognition_hit(context, "AutoStaminaVisible", image):
-        return "stamina bar"
-    return None
-
-
-def _recognition_score(context: Context, node_name: str, image: np.ndarray) -> float:
-    """读取模板全部结果中的最高分，包括低于节点阈值的候选。"""
-
-    detail = _recognition_detail(context, node_name, image)
-    if detail is None:
-        return 0.0
-    results = detail.all_results or detail.filtered_results or []
-    return max((float(getattr(result, "score", 0.0)) for result in results), default=0.0)
+    return "completion screen" if _recognition_hit(context, "TreasureEventCompleted", image) else None
 
 
 def _recognition_boxes(
@@ -112,25 +97,28 @@ def _recognition_boxes(
     return [normalize_box(result.box) for result in results if result.box is not None]
 
 
-def _reward_state(context: Context, image: np.ndarray) -> tuple[set[str], set[str]]:
-    """成对比较已获取和未获取模板得分，避免相似模板同时命中。"""
+def _reward_state(
+    context: Context,
+    image: np.ndarray,
+    previous_claimed: set[str] | None = None,
+    previous_unclaimed: set[str] | None = None,
+) -> tuple[set[str], set[str]]:
+    """复用不可逆奖励状态，只识别尚可能变化的模板以减少 IPC 次数。"""
 
-    claimed: set[str] = set()
-    unclaimed: set[str] = set()
+    claimed = set(previous_claimed or ())
+    unclaimed = set(previous_unclaimed or ())
     for name in CLAIMED_NODES:
-        claimed_score = _recognition_score(context, CLAIMED_NODES[name], image)
-        unclaimed_score = _recognition_score(context, UNCLAIMED_NODES[name], image)
-        if max(claimed_score, unclaimed_score) < REWARD_MINIMUM_SCORE:
+        if name in claimed:
             continue
-        if claimed_score >= unclaimed_score + REWARD_SCORE_MARGIN:
-            claimed.add(name)
-        elif unclaimed_score >= claimed_score + REWARD_SCORE_MARGIN:
+        if name in unclaimed:
+            if _recognition_hit(context, CLAIMED_NODES[name], image):
+                unclaimed.remove(name)
+                claimed.add(name)
+            continue
+        if _recognition_hit(context, UNCLAIMED_NODES[name], image):
             unclaimed.add(name)
-        else:
-            _log(
-                f"ambiguous {name} reward state: claimed={claimed_score:.3f}, "
-                f"unclaimed={unclaimed_score:.3f}"
-            )
+        elif _recognition_hit(context, CLAIMED_NODES[name], image):
+            claimed.add(name)
     return claimed, unclaimed
 
 
@@ -142,7 +130,7 @@ def _crop_region(image: np.ndarray, region: tuple[int, int, int, int]) -> np.nda
 
 
 def _wait_for_stable_screen(context: Context) -> np.ndarray:
-    """等待宝藏区域连续三帧稳定，最长等待三秒。"""
+    """等待宝藏区域连续两帧稳定，最长等待两秒。"""
 
     latest = _screenshot(context)
     previous = _crop_region(latest, TREASURE_REGION).astype(np.int16)
@@ -195,10 +183,14 @@ def _click_cell(
     grid: dict[tuple[int, int], GridCell],
     key: tuple[int, int],
     image: np.ndarray,
+    claimed: set[str],
+    unclaimed: set[str],
+    available_cells: dict[tuple[int, int], tuple[int, int]] | None = None,
 ) -> tuple[np.ndarray, set[str], set[str]] | None:
     """重新确认格子仍未开启后点击，并返回稳定画面的奖励状态。"""
 
-    point = _available_cells(context, image, grid).get(key)
+    available = available_cells if available_cells is not None else _available_cells(context, image, grid)
+    point = available.get(key)
     if point is None:
         _log(f"skip opened or missing cell {key}")
         return None
@@ -210,10 +202,9 @@ def _click_cell(
     completion_reason = _completion_reason(context, latest)
     if completion_reason is not None:
         raise TreasureEventCompleted(completion_reason)
-    claimed, unclaimed = _reward_state(context, latest)
-    unopened_count = len(_recognition_boxes(context, "TreasureUnopened", latest))
-    _log_state(claimed, unclaimed, unopened_count)
-    return latest, claimed, unclaimed
+    current_claimed, current_unclaimed = _reward_state(context, latest, claimed, unclaimed)
+    _log_state(current_claimed, current_unclaimed, max(0, len(available) - 1))
+    return latest, current_claimed, current_unclaimed
 
 
 def _try_high_sequence(
@@ -222,24 +213,35 @@ def _try_high_sequence(
     high_cell: tuple[int, int],
     baseline: set[str],
     image: np.ndarray,
-) -> tuple[bool, np.ndarray]:
+    claimed: set[str],
+    unclaimed: set[str],
+) -> SearchResult:
     """围绕当前高级奖励点击正交邻格；边缘和角落会自动减少无效坐标。"""
 
     sequence = orthogonal_neighbors(high_cell)
     _log(f"use high reward sequence around {high_cell}: {sequence}")
     latest = image
+    current_claimed = set(claimed)
+    current_unclaimed = set(unclaimed)
     for key in sequence:
         if _is_stopping(context):
-            return False, latest
-        result = _click_cell(context, grid, key, latest)
+            return False, latest, current_claimed, current_unclaimed
+        result = _click_cell(
+            context,
+            grid,
+            key,
+            latest,
+            current_claimed,
+            current_unclaimed,
+        )
         if result is None:
             continue
-        latest, claimed, _ = result
-        added = newly_claimed(baseline, claimed)
+        latest, current_claimed, current_unclaimed = result
+        added = newly_claimed(baseline, current_claimed)
         if added:
             _log(f"new reward claimed after high sequence: {sorted(added)}")
-            return True, latest
-    return False, latest
+            return True, latest, current_claimed, current_unclaimed
+    return False, latest, current_claimed, current_unclaimed
 
 
 def _try_search_sequence(
@@ -248,24 +250,43 @@ def _try_search_sequence(
     baseline: set[str],
     sequence: Iterable[tuple[int, int]],
     image: np.ndarray,
-) -> tuple[bool, np.ndarray]:
+    claimed: set[str],
+    unclaimed: set[str],
+) -> SearchResult:
     """按普通序列寻找奖励；任一候选开出高级时立即切换其邻格序列。"""
 
     latest = image
+    current_claimed = set(claimed)
+    current_unclaimed = set(unclaimed)
     for key in sequence:
         if _is_stopping(context):
-            return False, latest
-        result = _click_cell(context, grid, key, latest)
+            return False, latest, current_claimed, current_unclaimed
+        result = _click_cell(
+            context,
+            grid,
+            key,
+            latest,
+            current_claimed,
+            current_unclaimed,
+        )
         if result is None:
             continue
-        latest, claimed, _ = result
-        added = newly_claimed(baseline, claimed)
+        latest, current_claimed, current_unclaimed = result
+        added = newly_claimed(baseline, current_claimed)
         if "high" in added:
-            return _try_high_sequence(context, grid, key, claimed, latest)
+            return _try_high_sequence(
+                context,
+                grid,
+                key,
+                current_claimed,
+                latest,
+                current_claimed,
+                current_unclaimed,
+            )
         if added:
             _log(f"new reward claimed: {sorted(added)}")
-            return True, latest
-    return False, latest
+            return True, latest, current_claimed, current_unclaimed
+    return False, latest, current_claimed, current_unclaimed
 
 
 def _random_fill(
@@ -273,30 +294,50 @@ def _random_fill(
     grid: dict[tuple[int, int], GridCell],
     baseline: set[str],
     image: np.ndarray,
-) -> tuple[bool, np.ndarray]:
+    claimed: set[str],
+    unclaimed: set[str],
+) -> SearchResult:
     """固定序列耗尽后随机补点，高级奖励仍会动态切换邻格序列。"""
 
     latest = image
+    current_claimed = set(claimed)
+    current_unclaimed = set(unclaimed)
     attempts: dict[tuple[int, int], int] = {}
     while not _is_stopping(context):
         available = _available_cells(context, latest, grid)
         candidates = [key for key in available if attempts.get(key, 0) < MAX_RANDOM_ATTEMPTS_PER_CELL]
         if not candidates:
             _log("no clickable unopened treasure remains, but no new reward was detected")
-            return False, latest
+            return False, latest, current_claimed, current_unclaimed
         key = random.choice(candidates)
         attempts[key] = attempts.get(key, 0) + 1
-        result = _click_cell(context, grid, key, latest)
+        result = _click_cell(
+            context,
+            grid,
+            key,
+            latest,
+            current_claimed,
+            current_unclaimed,
+            available,
+        )
         if result is None:
             continue
-        latest, claimed, _ = result
-        added = newly_claimed(baseline, claimed)
+        latest, current_claimed, current_unclaimed = result
+        added = newly_claimed(baseline, current_claimed)
         if "high" in added:
-            return _try_high_sequence(context, grid, key, claimed, latest)
+            return _try_high_sequence(
+                context,
+                grid,
+                key,
+                current_claimed,
+                latest,
+                current_claimed,
+                current_unclaimed,
+            )
         if added:
             _log(f"new reward claimed: {sorted(added)}")
-            return True, latest
-    return False, latest
+            return True, latest, current_claimed, current_unclaimed
+    return False, latest, current_claimed, current_unclaimed
 
 
 @AgentServer.custom_action("treasure_event_handler")
@@ -324,33 +365,61 @@ class TreasureEventHandler(CustomAction):
 
             # 首次进入优先点击 2,2；重入时中心已开启则从剩余普通序列继续。
             if (2, 2) in available:
-                result = _click_cell(context, grid, (2, 2), image)
+                result = _click_cell(
+                    context,
+                    grid,
+                    (2, 2),
+                    image,
+                    initial_claimed,
+                    initial_unclaimed,
+                    available,
+                )
                 if result is None:
                     return False
-                image, claimed, _ = result
+                image, claimed, unclaimed = result
                 if "high" in newly_claimed(initial_claimed, claimed):
-                    succeeded, image = _try_high_sequence(context, grid, (2, 2), claimed, image)
+                    succeeded, image, claimed, unclaimed = _try_high_sequence(
+                        context,
+                        grid,
+                        (2, 2),
+                        claimed,
+                        image,
+                        claimed,
+                        unclaimed,
+                    )
                 else:
-                    succeeded, image = _try_search_sequence(
+                    succeeded, image, claimed, unclaimed = _try_search_sequence(
                         context,
                         grid,
                         claimed,
                         OTHER_REWARD_SEQUENCE,
                         image,
+                        claimed,
+                        unclaimed,
                     )
             else:
-                succeeded, image = _try_search_sequence(
+                claimed = initial_claimed
+                unclaimed = initial_unclaimed
+                succeeded, image, claimed, unclaimed = _try_search_sequence(
                     context,
                     grid,
                     initial_claimed,
                     OTHER_REWARD_SEQUENCE,
                     image,
+                    claimed,
+                    unclaimed,
                 )
 
             if not succeeded:
-                # 固定序列可能已经改变奖励状态，随机补点必须以最新状态重新建立基线。
-                random_baseline, _ = _reward_state(context, image)
-                succeeded, image = _random_fill(context, grid, random_baseline, image)
+                # 固定序列已返回最新状态，可直接作为随机补点基线，避免再次全量识别。
+                succeeded, image, claimed, unclaimed = _random_fill(
+                    context,
+                    grid,
+                    claimed,
+                    image,
+                    claimed,
+                    unclaimed,
+                )
             return succeeded
         except TreasureEventCompleted as completed:
             _log(f"treasure event completed by {completed}; hand off to Pipeline")
