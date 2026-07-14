@@ -22,6 +22,8 @@
             "StickerEventConfirm"
         ],
         "rate_limit": 0,
+        "timeout": 5000,
+        "on_error": "StickerEventRecoveryReturn",
         "pre_delay": 0,
         "post_delay": 0
     },
@@ -116,5 +118,16 @@
         "rate_limit": 0,
         "pre_delay": 0,
         "post_delay": 500
+    },
+    "StickerEventRecoveryReturn": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
     }
 }

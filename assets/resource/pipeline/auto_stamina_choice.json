@@ -34,6 +34,20 @@
             }
         },
         "action": {
+            "type": "DoNothing"
+        },
+        "next": "ChoiceEventHandle",
+        "on_error": "ChoiceEventRecoveryReturn",
+        "rate_limit": 200,
+        "timeout": 5000,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "ChoiceEventHandle": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "choice_event_handler"
@@ -41,8 +55,7 @@
         },
         "next": "EventEnd",
         "on_error": "ChoiceEventStopTask",
-        "rate_limit": 200,
-        "timeout": 5000,
+        "rate_limit": 0,
         "pre_delay": 0,
         "post_delay": 1000
     },
@@ -160,6 +173,17 @@
         },
         "action": {
             "type": "StopTask"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "ChoiceEventRecoveryReturn": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
         },
         "rate_limit": 0,
         "pre_delay": 0,
