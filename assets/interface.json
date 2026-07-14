@@ -11,7 +11,7 @@
     "welcome": "首次使用！欢迎使用 MaaXTXL！",
     // 填写项目地址和版本号可实现自动更新功能
     "github": "https://github.com/lad-coder/MaaXTXL",
-    "version": "1.0.2",
+    "version": "1.0.3",
     // MFAAvalonia 使用这两个字段识别自建更新服务中的资源和平台包。
     "mirrorchyan_rid": "MaaXTXL",
     "mirrorchyan_multiplatform": true,
