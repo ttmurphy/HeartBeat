@@ -1,4 +1,33 @@
 {
+    "ChoiceEventQuickSelect": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    190,
+                    380,
+                    340,
+                    120
+                ],
+                "expected": [
+                    "^做出抉择$"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    362,
+                    625
+                ]
+            }
+        },
+        "next": "EventEnd",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 1000
+    },
     "ChoiceEventLogo": {
         "recognition": {
             "type": "TemplateMatch",

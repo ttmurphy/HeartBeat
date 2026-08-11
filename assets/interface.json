@@ -74,6 +74,13 @@
         {
             "name": "看广告",
             "entry": "WatchAdStart"
+        },
+        {
+            "name": "循环清体力",
+            "entry": "CycleStart",
+            "option": [
+                "循环区服列表"
+            ]
         }
     ],
     "option": {
@@ -107,6 +114,30 @@
                             "expected": [
                                 "{区服名称}"
                             ]
+                        }
+                    }
+                }
+            }
+        },
+        "循环区服列表": {
+            "type": "input",
+            "description": "按输入顺序逐个切换区服并清空体力；使用 | 分隔，也兼容 ; 和 ；。",
+            "inputs": [
+                {
+                    "name": "区服列表",
+                    "label": "区服列表",
+                    "description": "示例：星河入梦1服|星河入梦4服|星河入梦8服",
+                    "default": "",
+                    "pipeline_type": "string",
+                    "verify": "^\\S.*$",
+                    "pattern_msg": "请至少填写一个区服名称"
+                }
+            ],
+            "pipeline_override": {
+                "CycleInitialize": {
+                    "action": {
+                        "param": {
+                            "custom_action_param": "{区服列表}"
                         }
                     }
                 }

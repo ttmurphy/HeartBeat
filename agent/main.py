@@ -13,6 +13,7 @@ from maa.agent.agent_server import AgentServer
 # 导入模块时会执行装饰器注册；别名保留用于明确展示已启用的 Agent 功能。
 from agent import my_action, my_reco
 from agent.choice import action as choice_action
+from agent.cycle import action as cycle_action
 from agent.stamina import action as stamina_action
 from agent.treasure import action as treasure_action
 

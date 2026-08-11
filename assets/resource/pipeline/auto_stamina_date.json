@@ -19,36 +19,8 @@
         },
         "next": [
             "[JumpBack]AutoStaminaCloseAd",
+            "[JumpBack]EventSettlementClaim",
             "[JumpBack]EventSettlementPrompt",
-            "DateEventOneClickLabel",
-            "DateEventButton"
-        ],
-        "rate_limit": 0,
-        "timeout": 5000,
-        "on_error": "EventEnd",
-        "pre_delay": 0,
-        "post_delay": 0
-    },
-    "DateEventOneClickLabel": {
-        "recognition": {
-            "type": "OCR",
-            "param": {
-                "roi": [
-                    250,
-                    1090,
-                    350,
-                    140
-                ],
-                "expected": [
-                    "一键约会"
-                ]
-            }
-        },
-        "action": {
-            "type": "DoNothing"
-        },
-        "next": [
-            "[JumpBack]AutoStaminaCloseAd",
             "DateEventOneClickUnchecked",
             "DateEventOneClickChecked",
             "DateEventButton"
@@ -64,10 +36,10 @@
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    255,
-                    1095,
-                    121,
-                    122
+                    281,
+                    1027,
+                    151,
+                    56
                 ],
                 "template": "auto_stamina/date/one_click_unchecked.png",
                 "threshold": 0.8
@@ -76,11 +48,15 @@
         "action": {
             "type": "Click",
             "param": {
-                "target": true
+                "target": [
+                    310,
+                    1055
+                ]
             }
         },
         "next": [
             "[JumpBack]AutoStaminaCloseAd",
+            "[JumpBack]EventSettlementClaim",
             "DateEventOneClickChecked",
             "DateEventButton"
         ],
@@ -88,26 +64,17 @@
         "timeout": 5000,
         "on_error": "EventEnd",
         "pre_delay": 0,
-        "post_delay": 0,
-        "post_wait_freezes": {
-            "time": 200,
-            "target": [
-                255,
-                1095,
-                121,
-                122
-            ]
-        }
+        "post_delay": 500
     },
     "DateEventOneClickChecked": {
         "recognition": {
             "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    255,
-                    1095,
-                    121,
-                    122
+                    287,
+                    1033,
+                    45,
+                    44
                 ],
                 "template": "auto_stamina/date/one_click_checked.png",
                 "threshold": 0.8
@@ -118,6 +85,7 @@
         },
         "next": [
             "[JumpBack]AutoStaminaCloseAd",
+            "[JumpBack]EventSettlementClaim",
             "DateEventButton"
         ],
         "rate_limit": 200,
@@ -128,23 +96,25 @@
     },
     "DateEventButton": {
         "recognition": {
-            "type": "OCR",
+            "type": "TemplateMatch",
             "param": {
                 "roi": [
-                    185,
-                    984,
-                    366,
-                    187
+                    286,
+                    1087,
+                    145,
+                    73
                 ],
-                "expected": [
-                    "^约会$"
-                ]
+                "template": "auto_stamina/date/date_button.png",
+                "threshold": 0.75
             }
         },
         "action": {
             "type": "Click",
             "param": {
-                "target": true
+                "target": [
+                    359,
+                    1124
+                ]
             }
         },
         "next": "EventEnd",

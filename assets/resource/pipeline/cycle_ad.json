@@ -1,0 +1,243 @@
+{
+    "CycleAdStart": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CycleAdEntry",
+        "rate_limit": 0,
+        "timeout": 10000,
+        "on_error": "CyclePreflightMonitor",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleAdEntry": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [364, 1187, 126, 93],
+                "template": "watch_ad/entry.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "next": "CycleAdFreeStaminaPanel",
+        "timeout": 10000,
+        "on_error": "CyclePreflightMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 800
+    },
+    "CycleAdFreeStaminaPanel": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    165,
+                    390,
+                    388,
+                    162
+                ],
+                "expected": ["免费获取体力"],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "CycleAdRemainingEmpty",
+            "CycleAdRemainingAvailable"
+        ],
+        "rate_limit": 0,
+        "timeout": 5000,
+        "on_error": "CyclePreflightMonitor",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleAdRemainingEmpty": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    272,
+                    772,
+                    175,
+                    48
+                ],
+                "expected": [
+                    "今日剩余\\s*[:：]\\s*0\\s*[/／]\\s*\\d+\\s*次"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": "CycleAdClosePanel"
+    },
+    "CycleAdRemainingAvailable": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    272,
+                    772,
+                    175,
+                    48
+                ],
+                "expected": [
+                    "今日剩余\\s*[:：]\\s*[1-9]\\d*\\s*[/／]\\s*\\d+\\s*次"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CycleAdGetStamina",
+        "rate_limit": 0,
+        "timeout": 5000,
+        "on_error": "CycleAdClosePanel",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleAdGetStamina": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [250, 900, 240, 100],
+                "expected": ["获取体力"],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    360,
+                    955
+                ]
+            }
+        },
+        "next": "CycleAdRewardMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 800
+    },
+    "CycleAdRewardMonitor": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CycleAdClaimReward",
+        "rate_limit": 1000,
+        "timeout": -1,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleAdClaimReward": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    196,
+                    708,
+                    328,
+                    164
+                ],
+                "template": "watch_ad/claim_reward.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "next": "CycleAdRoundEnd",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 1000
+    },
+    "CycleAdRoundEnd": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    435,
+                    917,
+                    232,
+                    158
+                ]
+            }
+        },
+        "next": "CycleAdRoundRouter",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 500
+    },
+    "CycleAdRoundRouter": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "CycleAdFreeStaminaPanel",
+            "CycleAdEntry"
+        ],
+        "rate_limit": 1000,
+        "timeout": 10000,
+        "on_error": "CycleAdStopTask",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleAdStopTask": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": "CyclePreflightMonitor"
+    },
+    "CycleAdClosePanel": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    680,
+                    700
+                ]
+            }
+        },
+        "next": "CyclePreflightMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 500
+    }
+}

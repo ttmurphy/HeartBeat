@@ -33,6 +33,7 @@
             "type": "DoNothing"
         },
         "next": [
+            "[JumpBack]EventSettlementClaim",
             "[JumpBack]TreasureThiefPopupCollect",
             "[JumpBack]TreasureRewardPopup",
             "AutoStaminaVisible",
@@ -249,6 +250,7 @@
             "type": "Or",
             "param": {
                 "any_of": [
+                    "EventSettlementClaim",
                     "TreasureThiefPopupCollect",
                     "TreasureRewardPopup",
                     "AutoStaminaVisible"

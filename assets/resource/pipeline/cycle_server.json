@@ -1,0 +1,321 @@
+{
+    "CycleStart": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "DoNothing"},
+        "next": "CycleInitialize",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleInitialize": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "Custom", "param": {"custom_action": "cycle_initialize", "custom_action_param": ""}},
+        "next": "CyclePrepareServer",
+        "on_error": "CycleStopTask",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CyclePrepareServer": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "Custom", "param": {"custom_action": "cycle_prepare_server"}},
+        "next": "CycleEnsureServerPage",
+        "on_error": "CycleStopTask",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleEnsureServerPage": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "DoNothing"},
+        "next": ["CycleServerListVisible", "CycleCurrentServerMatches", "CycleOpenLoginServerList", "CycleHomeMenuReady"],
+        "timeout": 15000,
+        "on_error": "CycleStopTask",
+        "rate_limit": 300,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleCurrentServerMatches": {
+        "recognition": {
+            "type": "OCR",
+            "param": {"roi": [268, 835, 206, 34], "expected": ["__cycle_server__"]}
+        },
+        "action": {"type": "DoNothing"},
+        "next": "CycleEnterGame",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleServerListVisible": {
+        "recognition": {"type": "OCR", "param": {"roi": [20, 65, 420, 85], "expected": ["服务器选择"]}},
+        "action": {"type": "DoNothing"},
+        "next": "CycleServerList",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleOpenLoginServerList": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {"roi": [218, 785, 306, 134], "template": "cycle/server_entry.png", "threshold": 0.75}
+        },
+        "action": {"type": "Click", "param": {"target": true}},
+        "next": "CycleServerList",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "post_wait_freezes": {"time": 300, "target": [0, 0, 0, 0]}
+    },
+    "CycleHomeMenuReady": {
+        "recognition": {"type": "OCR", "param": {"roi": [640, 980, 80, 85], "expected": ["菜单"]}},
+        "action": {"type": "DoNothing"},
+        "next": "CycleOpenMainMenu",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleOpenMainMenu": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "Click", "param": {"target": [674, 1018]}},
+        "next": "CycleOpenSettings",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 800
+    },
+    "CycleOpenSettings": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "Click", "param": {"target": [515, 828]}},
+        "next": "CycleSwitchAccount",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 800
+    },
+    "CycleSwitchAccount": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "Click", "param": {"target": [530, 885]}},
+        "next": "CycleLoginFlowMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 1000
+    },
+    "CycleLoginFlowMonitor": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "DoNothing"},
+        "next": ["CycleLoginSuppressPrompt", "CycleAgreementAccept", "CycleAccountLogin", "CycleCurrentServerMatches", "CycleOpenLoginServerList"],
+        "timeout": 30000,
+        "on_error": "CycleStopTask",
+        "rate_limit": 500,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleLoginSuppressPrompt": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    180,
+                    1010,
+                    360,
+                    120
+                ],
+                "expected": ["今日不再提示"]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    294,
+                    1085
+                ]
+            }
+        },
+        "next": "CycleLoginClosePrompt",
+        "max_hit": 1,
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 300
+    },
+    "CycleLoginClosePrompt": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [180, 1010, 360, 120],
+                "expected": ["\u4eca\u65e5\u4e0d\u518d\u63d0\u793a"]
+            }
+        },
+        "action": {"type": "Click", "param": {"target": [594, 251]}},
+        "next": "CycleLoginCloseMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 500
+    },
+    "CycleLoginCloseMonitor": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "DoNothing"},
+        "next": ["CycleLoginClosePrompt", "CycleLoginFlowMonitor"],
+        "timeout": 10000,
+        "on_error": "CycleLoginFlowMonitor",
+        "rate_limit": 300,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleAgreementAccept": {
+        "recognition": {"type": "OCR", "param": {"roi": [465, 885, 150, 100], "expected": ["^同意$"]}},
+        "action": {"type": "Click", "param": {"target": true}},
+        "next": "CycleLoginFlowMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 500
+    },
+    "CycleAccountLogin": {
+        "recognition": {"type": "OCR", "param": {"roi": [220, 650, 280, 110], "expected": ["^登录$"]}},
+        "action": {"type": "Click", "param": {"target": true}},
+        "next": "CycleLoginFlowMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 3000
+    },
+    "CycleServerList": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "DoNothing"},
+        "next": ["CycleSelectServer", "[JumpBack]CycleScrollServerList"],
+        "timeout": 15000,
+        "on_error": "CycleStopTask",
+        "rate_limit": 200,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleSelectServer": {
+        "recognition": {
+            "type": "OCR",
+            "param": {"roi": [40, 129, 638, 983], "expected": ["__cycle_server__"]}
+        },
+        "action": {"type": "Click", "param": {"target": true}},
+        "next": "CycleEnterGame",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 500,
+        "post_wait_freezes": {"time": 300, "target": [0, 0, 0, 0]}
+    },
+    "CycleScrollServerList": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "Swipe", "param": {"begin": [360, 950], "end": [360, 300], "duration": 300}},
+        "max_hit": 10,
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "post_wait_freezes": {"time": 300, "target": [40, 129, 638, 983]}
+    },
+    "CycleEnterGame": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {"roi": [180, 850, 360, 160], "template": "cycle/enter_game.png", "threshold": 0.8}
+        },
+        "action": {"type": "Click", "param": {"target": true}},
+        "next": "CycleLoginWait",
+        "on_error": "CycleEnterGameFallback",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 3000
+    },
+    "CycleEnterGameFallback": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "Click", "param": {"target": [360, 935]}},
+        "next": "CycleLoginWait",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 3000
+    },
+    "CycleLoginWait": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "DoNothing"},
+        "next": "CycleLoginPostPopupMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 8000
+    },
+    "CycleLoginPostPopupMonitor": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "DoNothing"},
+        "next": ["CyclePostLoginSuppressPrompt", "CycleAdStart"],
+        "timeout": 10000,
+        "on_error": "CycleAdStart",
+        "rate_limit": 300,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CyclePostLoginSuppressPrompt": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [180, 1010, 360, 120],
+                "expected": ["\u4eca\u65e5\u4e0d\u518d\u63d0\u793a"]
+            }
+        },
+        "action": {"type": "Click", "param": {"target": [294, 1085]}},
+        "next": "CyclePostLoginClosePrompt",
+        "max_hit": 1,
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 300
+    },
+    "CyclePostLoginClosePrompt": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [180, 1010, 360, 120],
+                "expected": ["\u4eca\u65e5\u4e0d\u518d\u63d0\u793a"]
+            }
+        },
+        "action": {"type": "Click", "param": {"target": [594, 251]}},
+        "next": "CyclePostLoginCloseMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 500
+    },
+    "CyclePostLoginCloseMonitor": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "DoNothing"},
+        "next": ["CyclePostLoginClosePrompt", "CycleAdStart"],
+        "timeout": 10000,
+        "on_error": "CycleAdStart",
+        "rate_limit": 300,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaReady": {
+        "recognition": {"type": "OCR", "param": {"roi": [229, 1186, 260, 94], "expected": ["\\d+\\s*/\\s*\\d+"]}},
+        "action": {"type": "DoNothing"},
+        "next": "CycleStaminaStart",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleCloseAdButton": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {"roi": [484, 29, 236, 325], "template": "close.png", "threshold": 0.8}
+        },
+        "action": {"type": "Click", "param": {"target": true}},
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "post_wait_freezes": {"time": 300, "target": [484, 29, 236, 325]}
+    },
+    "CycleAllComplete": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "Custom", "param": {"custom_action": "cycle_all_complete"}},
+        "next": "CycleStopTask",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStopTask": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "StopTask"},
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    }
+}

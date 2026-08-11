@@ -1,4 +1,45 @@
 {
+    "StickerWheel": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    150,
+                    220,
+                    430,
+                    110
+                ],
+                "expected": [
+                    "^贴纸转盘$"
+                ]
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "StickerWheelQuickCollect",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "StickerWheelQuickCollect": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    496,
+                    1083
+                ]
+            }
+        },
+        "next": "StickerEventClickMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 1500
+    },
     "StickerEventLogo": {
         "recognition": {
             "type": "TemplateMatch",
@@ -87,6 +128,7 @@
         "next": [
             "AutoStaminaVisible",
             "[JumpBack]AutoStaminaCloseAd",
+            "[JumpBack]EventSettlementClaim",
             "[JumpBack]StickerEventClaim",
             "[JumpBack]EventEnd"
         ],

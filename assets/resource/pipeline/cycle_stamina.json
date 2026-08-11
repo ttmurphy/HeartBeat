@@ -1,0 +1,1488 @@
+{
+    "CyclePreflightMonitor": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "[JumpBack]CycleStaminaCloseAd",
+            "[JumpBack]CycleEventSettlementPrompt",
+            "CycleStaminaPreflight"
+        ],
+        "timeout": 30000,
+        "on_error": "CycleStopTask",
+        "rate_limit": 300,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaPreflight": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "[JumpBack]CycleStaminaCloseAd",
+            "[JumpBack]CycleEventSettlementPrompt",
+            "CycleStaminaPreflightActive",
+            "CycleStaminaPreflightLow"
+        ],
+        "timeout": 30000,
+        "on_error": "CycleStopTask",
+        "rate_limit": 300,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaPreflightActive": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    320,
+                    1232,
+                    75,
+                    28
+                ],
+                "expected": [
+                    "^(?:10|[1-9]\\d{1,})\\s*[/／]\\s*\\d+$"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CycleStaminaStart",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaPreflightLow": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    320,
+                    1232,
+                    75,
+                    28
+                ],
+                "expected": [
+                    "^(?:[0O〇]|[1-9]|10)\\s*[/／]\\s*\\d+$"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CycleStaminaOpenOwnedPanel",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaOpenOwnedPanel": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "Click", "param": {"target": [360, 1250]}},
+        "next": "CycleStaminaOwnedMonitor",
+        "timeout": 8000,
+        "on_error": "CycleStaminaOwnedNoReward",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 800
+    },
+    "CycleStaminaOwnedMonitor": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "DoNothing"},
+        "next": ["CycleStaminaOwnedZero", "CycleStaminaOwnedAvailable"],
+        "timeout": 8000,
+        "on_error": "CycleStaminaOwnedNoReward",
+        "rate_limit": 250,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaOwnedZero": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [270, 550, 130, 90],
+                "expected": ["拥有\\s*0"],
+                "only_rec": true
+            }
+        },
+        "action": {"type": "DoNothing"},
+        "next": "CycleStaminaOwnedCloseForReward",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaOwnedAvailable": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [270, 550, 130, 90],
+                "expected": ["拥有\\s*[1-9]\\d*"],
+                "only_rec": true
+            }
+        },
+        "action": {"type": "DoNothing"},
+        "next": "CycleStaminaOwnedNoReward",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaOwnedCloseForReward": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "Click", "param": {"target": [80, 650]}},
+        "next": "CycleRewardOpenActivity",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 800
+    },
+    "CycleStaminaOwnedNoReward": {
+        "recognition": {"type": "DirectHit"},
+        "action": {"type": "Click", "param": {"target": [80, 650]}},
+        "next": "CycleAfterStamina",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 800
+    },
+    "CyclePreflightRewardOpenActivity": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    652,
+                    350
+                ]
+            }
+        },
+        "next": "CyclePreflightRewardPopupVisible",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 800
+    },
+    "CyclePreflightRewardPopupVisible": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    220,
+                    960,
+                    260,
+                    100
+                ],
+                "expected": [
+                    "^领取奖励$"
+                ]
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CyclePreflightRewardClaim",
+        "timeout": 8000,
+        "on_error": "CyclePreflightRewardReturn",
+        "rate_limit": 250,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CyclePreflightRewardClaim": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "cycle_reward_claim"
+            }
+        },
+        "next": "CyclePreflightRewardReturn",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 1000
+    },
+    "CyclePreflightRewardReturn": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    607,
+                    171
+                ]
+            }
+        },
+        "next": "CycleAfterStamina",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 800
+    },
+    "CycleStaminaStart": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "cycle_set_max_stamina_multiple"
+            }
+        },
+        "next": "CycleStaminaBegin",
+        "rate_limit": 0,
+        "timeout": 20000,
+        "on_error": "CycleStaminaMultipleFallback",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaMultipleOCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    402,
+                    1109,
+                    49,
+                    50
+                ],
+                "only_rec": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaMultipleFallback": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CycleStaminaBegin",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaBegin": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    559,
+                    1096
+                ]
+            }
+        },
+        "next": "CycleStaminaEventMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaEventMonitor": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "[JumpBack]CycleStaminaCloseAd",
+            "[JumpBack]CycleSuppressRepeatedPrompt",
+            "[JumpBack]CycleStaminaActive",
+            "[JumpBack]CycleStickerWheel",
+            "[JumpBack]CycleStickerEventLogo",
+            "[JumpBack]CycleTreasureEventLogo",
+            "[JumpBack]CycleChoiceEventQuickSelect",
+            "[JumpBack]CycleChoiceEventLogo",
+            "[JumpBack]CycleDateEventLogo",
+            "[JumpBack]CycleEventSettlementPrompt",
+            "CycleStaminaLow"
+        ],
+        "rate_limit": 0,
+        "timeout": -1,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleRewardCheck": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "cycle_reward_check"
+            }
+        },
+        "next": "CycleStaminaActive",
+        "rate_limit": 1000,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleSuppressRepeatedPrompt": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    90,
+                    680,
+                    540,
+                    330
+                ],
+                "expected": [
+                    "不再提示|不再显示|今日不再提示|不再弹出"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "max_hit": 1,
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 300
+    },
+    "CycleRewardStaminaOCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    320,
+                    1232,
+                    75,
+                    28
+                ],
+                "only_rec": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleRewardOpenActivity": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    652,
+                    350
+                ]
+            }
+        },
+        "next": "CycleRewardPopupVisible",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 800
+    },
+    "CycleRewardPopupVisible": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    220,
+                    960,
+                    260,
+                    100
+                ],
+                "expected": [
+                    "^领取奖励$"
+                ]
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CycleRewardClaim",
+        "timeout": 8000,
+        "on_error": "CycleRewardReturnNoClaim",
+        "rate_limit": 250,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleRewardProgressOCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    245,
+                    895,
+                    105,
+                    48
+                ],
+                "only_rec": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleRewardClaim": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "cycle_reward_claim"
+            }
+        },
+        "next": "CycleRewardReturnNoClaim",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 1000
+    },
+    "CycleRewardReturnAfterClaim": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    607,
+                    171
+                ]
+            }
+        },
+        "next": "CyclePreflightMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 800
+    },
+    "CycleRewardReturnNoClaim": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    607,
+                    171
+                ]
+            }
+        },
+        "next": "CycleAfterStamina",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 800
+    },
+    "CycleStaminaCloseAd": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    484,
+                    29,
+                    236,
+                    325
+                ],
+                "template": "close.png",
+                "threshold": 0.78
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    142,
+                    1168,
+                    422,
+                    112
+                ]
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                484,
+                29,
+                236,
+                325
+            ]
+        }
+    },
+    "CycleStaminaActive": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    320,
+                    1232,
+                    75,
+                    28
+                ],
+                "expected": [
+                    "^[1-9]\\d*\\s*[/／]\\s*\\d+$"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaDepleted": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    320,
+                    1232,
+                    75,
+                    28
+                ],
+                "expected": [
+                    "^[0O〇]\\s*[/／]\\s*\\d+$"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": "CycleStaminaOpenOwnedPanel"
+    },
+    "CycleStaminaLow": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    320,
+                    1232,
+                    75,
+                    28
+                ],
+                "expected": [
+                    "^(?:[0O\\u3007]|[1-9])\\s*[/\\uFF1A]\\s*\\d+$"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CycleStaminaOpenOwnedPanel",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStaminaVisible": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    320,
+                    1232,
+                    75,
+                    28
+                ],
+                "expected": [
+                    "\\d+\\s*[/／]\\s*\\d+"
+                ],
+                "only_rec": true
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleEventSettlementPrompt": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    218,
+                    1140,
+                    284,
+                    100
+                ],
+                "expected": [
+                    "点击空白区域继续"
+                ]
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CycleEventEnd",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleEventEnd": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    435,
+                    917,
+                    232,
+                    158
+                ]
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 500
+    },
+    "CycleChoiceEventLogo": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    124,
+                    299,
+                    485,
+                    212
+                ],
+                "template": "auto_stamina/choice/event_logo.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CycleChoiceEventLayout",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleChoiceEventQuickSelect": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    190,
+                    380,
+                    340,
+                    120
+                ],
+                "expected": [
+                    "^做出抉择$"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    362,
+                    625
+                ]
+            }
+        },
+        "next": "CycleEventEnd",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 1000
+    },
+    "CycleChoiceEventLayout": {
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "CycleChoiceQuestionArea",
+                    "CycleChoiceOption1Area",
+                    "CycleChoiceOption2Area"
+                ],
+                "box_index": 0
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CycleChoiceEventHandle",
+        "on_error": "CycleChoiceEventRecoveryReturn",
+        "rate_limit": 200,
+        "timeout": 5000,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleChoiceEventHandle": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    362,
+                    625
+                ]
+            }
+        },
+        "next": "CycleEventEnd",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 1000
+    },
+    "CycleChoiceQuestionArea": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    70,
+                    420,
+                    593,
+                    211
+                ],
+                "template": "auto_stamina/choice/question_masked.png",
+                "threshold": 0.7,
+                "method": 3,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleChoiceOption1Area": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    93,
+                    527,
+                    537,
+                    196
+                ],
+                "template": "auto_stamina/choice/option1_masked.png",
+                "threshold": 0.7,
+                "method": 3,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleChoiceOption2Area": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    91,
+                    633,
+                    538,
+                    197
+                ],
+                "template": "auto_stamina/choice/option2_masked.png",
+                "threshold": 0.7,
+                "method": 3,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleChoiceQuestionOCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    120,
+                    470,
+                    493,
+                    111
+                ]
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleChoiceOption1OCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    143,
+                    577,
+                    437,
+                    96
+                ]
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleChoiceOption2OCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    141,
+                    683,
+                    438,
+                    97
+                ]
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleChoiceEventStopTask": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "StopTask"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleChoiceEventRecoveryReturn": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleDateEventLogo": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    185,
+                    984,
+                    366,
+                    187
+                ],
+                "expected": [
+                    "^约会$"
+                ]
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "[JumpBack]CycleStaminaCloseAd",
+            "[JumpBack]CycleEventSettlementPrompt",
+            "CycleDateEventOneClickUnchecked",
+            "CycleDateEventOneClickChecked",
+            "CycleDateEventButton"
+        ],
+        "rate_limit": 0,
+        "timeout": 5000,
+        "on_error": "CycleEventEnd",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleDateEventOneClickUnchecked": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    281,
+                    1027,
+                    151,
+                    56
+                ],
+                "template": "auto_stamina/date/one_click_unchecked.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    310,
+                    1055
+                ]
+            }
+        },
+        "next": [
+            "[JumpBack]CycleStaminaCloseAd",
+            "CycleDateEventOneClickChecked",
+            "CycleDateEventButton"
+        ],
+        "rate_limit": 0,
+        "timeout": 5000,
+        "on_error": "CycleEventEnd",
+        "pre_delay": 0,
+        "post_delay": 500
+    },
+    "CycleDateEventOneClickChecked": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    287,
+                    1033,
+                    45,
+                    44
+                ],
+                "template": "auto_stamina/date/one_click_checked.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "[JumpBack]CycleStaminaCloseAd",
+            "CycleDateEventButton"
+        ],
+        "rate_limit": 200,
+        "timeout": 5000,
+        "on_error": "CycleEventEnd",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleDateEventButton": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    286,
+                    1087,
+                    145,
+                    73
+                ],
+                "template": "auto_stamina/date/date_button.png",
+                "threshold": 0.75
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    359,
+                    1124
+                ]
+            }
+        },
+        "next": "CycleEventEnd",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 3000
+    },
+    "CycleStickerWheel": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    150,
+                    220,
+                    430,
+                    110
+                ],
+                "expected": [
+                    "^贴纸转盘$"
+                ]
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "cycle_sticker_wheel_detected"
+            }
+        },
+        "next": "CycleStickerWheelQuickCollect",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStickerWheelQuickCollect": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    496,
+                    1083
+                ]
+            }
+        },
+        "next": "CycleStickerEventClickMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 1500
+    },
+    "CycleStickerEventLogo": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    107,
+                    137,
+                    482,
+                    227
+                ],
+                "template": "auto_stamina/sticker/logo.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "[JumpBack]CycleStaminaCloseAd",
+            "CycleStickerEventSingleCollect",
+            "CycleStickerEventConfirm"
+        ],
+        "rate_limit": 0,
+        "timeout": 5000,
+        "on_error": "CycleStickerEventRecoveryReturn",
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStickerEventSingleCollect": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    195,
+                    998,
+                    329,
+                    161
+                ],
+                "template": "auto_stamina/sticker/single_collect.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "next": "CycleStickerEventClickMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 3000
+    },
+    "CycleStickerEventConfirm": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    342,
+                    998,
+                    327,
+                    160
+                ],
+                "template": "auto_stamina/sticker/confirm.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "next": "CycleStickerEventClickMonitor",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 3000
+    },
+    "CycleStickerEventClickMonitor": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "CycleStaminaVisible",
+            "[JumpBack]CycleStaminaCloseAd",
+            "[JumpBack]CycleStickerEventClaim",
+            "[JumpBack]CycleEventEnd"
+        ],
+        "rate_limit": 200,
+        "timeout": -1,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleStickerEventClaim": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    164,
+                    927,
+                    391,
+                    167
+                ],
+                "template": "auto_stamina/sticker/claim.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 500
+    },
+    "CycleStickerEventRecoveryReturn": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleTreasureEventLogo": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    172,
+                    0,
+                    398,
+                    185
+                ],
+                "template": "auto_stamina/treasure/event_logo.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "treasure_event_handler"
+            }
+        },
+        "next": "CycleTreasureEventCompletionRouter",
+        "on_error": "CycleTreasureEventRecovery",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleTreasureEventCompletionRouter": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "[JumpBack]CycleTreasureThiefPopupCollect",
+            "[JumpBack]CycleTreasureRewardPopup",
+            "CycleStaminaVisible",
+            "[JumpBack]CycleStaminaCloseAd",
+            "CycleTreasureEventRecoveryReturn"
+        ],
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleTreasureRegularHighClaimed": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    96,
+                    119,
+                    173,
+                    171
+                ],
+                "template": "auto_stamina/treasure/regular_high_claimed.png",
+                "threshold": 0.9,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleTreasureRegularHighUnclaimed": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    98,
+                    119,
+                    172,
+                    170
+                ],
+                "template": "auto_stamina/treasure/regular_high_unclaimed.png",
+                "threshold": 0.9,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleTreasureRegularMediumClaimed": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    118,
+                    212,
+                    166,
+                    164
+                ],
+                "template": "auto_stamina/treasure/regular_medium_claimed.png",
+                "threshold": 0.9,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleTreasureRegularMediumUnclaimed": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    118,
+                    212,
+                    166,
+                    164
+                ],
+                "template": "auto_stamina/treasure/regular_medium_unclaimed.png",
+                "threshold": 0.9,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleTreasureRegularLowClaimed": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    139,
+                    298,
+                    159,
+                    159
+                ],
+                "template": "auto_stamina/treasure/regular_low_claimed.png",
+                "threshold": 0.9,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleTreasureRegularLowUnclaimed": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    140,
+                    299,
+                    158,
+                    158
+                ],
+                "template": "auto_stamina/treasure/regular_low_unclaimed.png",
+                "threshold": 0.9,
+                "green_mask": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleTreasureUnopened": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    40,
+                    654,
+                    634,
+                    557
+                ],
+                "template": "auto_stamina/treasure/unopened.png",
+                "threshold": 0.75,
+                "order_by": "Vertical"
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleTreasureRewardPopup": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    200,
+                    1120,
+                    320,
+                    130
+                ],
+                "expected": [
+                    "点击空白区域继续"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                200,
+                1120,
+                320,
+                130
+            ]
+        }
+    },
+    "CycleTreasureThiefPopupCollect": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    303,
+                    697,
+                    108,
+                    75
+                ],
+                "expected": [
+                    "收下"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                80,
+                390,
+                560,
+                410
+            ]
+        }
+    },
+    "CycleTreasureEventCompleted": {
+        "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "CycleTreasureThiefPopupCollect",
+                    "CycleTreasureRewardPopup",
+                    "CycleStaminaVisible"
+                ]
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleTreasureEventRecovery": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CycleTreasureEventCompletionRouter",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleTreasureEventRecoveryReturn": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleAfterStamina": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "CycleServerComplete",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "CycleServerComplete": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "cycle_server_complete"
+            }
+        },
+        "next": "CycleOpenMainMenu",
+        "on_error": "CycleStopTask",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    }
+}

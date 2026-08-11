@@ -1,0 +1,142 @@
+{
+    "SuspectTrackingEvent": {
+        "recognition": {
+            "type": "Or",
+            "param": {
+                "any_of": [
+                    "SuspectTrackingTitleOCR",
+                    "SuspectTrackingTitleTemplate"
+                ]
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": [
+            "SuspectSkipFormationChecked",
+            "SuspectSkipFormationUnchecked"
+        ],
+        "timeout": 5000,
+        "on_error": "SuspectTrackingRecoveryReturn",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "SuspectTrackingTitleOCR": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    115,
+                    226,
+                    263,
+                    108
+                ],
+                "expected": [
+                    "疑犯\\s*追踪"
+                ],
+                "only_rec": true
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "SuspectTrackingTitleTemplate": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    115,
+                    226,
+                    263,
+                    108
+                ],
+                "template": "auto_stamina/suspect/tracking_1.png",
+                "threshold": 0.75
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "SuspectSkipFormationChecked": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    396,
+                    831,
+                    121,
+                    48
+                ],
+                "template": "auto_stamina/suspect/checkbox_checked.png",
+                "threshold": 0.75
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "next": "SuspectChallenge",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "SuspectSkipFormationUnchecked": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    410,
+                    839,
+                    26,
+                    30
+                ]
+            }
+        },
+        "next": "SuspectChallenge",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 500
+    },
+    "SuspectChallenge": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    364,
+                    859,
+                    194,
+                    72
+                ],
+                "template": "auto_stamina/suspect/challenge.png",
+                "threshold": 0.8
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "timeout": 5000,
+        "on_error": "SuspectTrackingRecoveryReturn",
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 1500
+    },
+    "SuspectTrackingRecoveryReturn": {
+        "recognition": {
+            "type": "DirectHit"
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 0
+    }
+}

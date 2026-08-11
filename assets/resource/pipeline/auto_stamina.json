@@ -72,9 +72,13 @@
         },
         "next": [
             "[JumpBack]AutoStaminaCloseAd",
+            "[JumpBack]EventSettlementClaim",
             "[JumpBack]AutoStaminaActive",
+            "[JumpBack]StickerWheel",
             "[JumpBack]StickerEventLogo",
             "[JumpBack]TreasureEventLogo",
+            "[JumpBack]SuspectTrackingEvent",
+            "[JumpBack]ChoiceEventQuickSelect",
             "[JumpBack]ChoiceEventLogo",
             "[JumpBack]DateEventLogo",
             "[JumpBack]EventSettlementPrompt",
@@ -214,6 +218,36 @@
         "rate_limit": 0,
         "pre_delay": 0,
         "post_delay": 0
+    },
+    "EventSettlementClaim": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    270,
+                    972,
+                    195,
+                    75
+                ],
+                "expected": [
+                    "^领取(?:奖励)?$"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    276,
+                    978,
+                    183,
+                    63
+                ]
+            }
+        },
+        "rate_limit": 0,
+        "pre_delay": 0,
+        "post_delay": 1000
     },
     "EventEnd": {
         "recognition": {
